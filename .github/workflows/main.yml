@@ -1,3 +1,4 @@
+
 name: Build School Diary APK
 
 on:
@@ -16,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unpack project
-        run: unzip -q MY_SCHOOL_Android_Project.zip -d project
+        run: unzip -q MY_SCHOOL_Android_Project.zip
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -24,15 +25,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+
       - name: Build APK
         run: |
-          GRADLEW=$(find project -name gradlew -type f | head -n 1)
-          chmod +x "$GRADLEW"
-          cd "$(dirname "$GRADLEW")"
-          ./gradlew assembleDebug
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -type f | head -n 1)")
+          cd "$PROJECT_DIR"
+          ../gradle-8.9/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: School-Diary-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          name: MY-SCHOOL-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
